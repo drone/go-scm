@@ -193,6 +193,50 @@ func Test_generateURIFromRef(t *testing.T) {
 			args:    args{ref: "6bbcbc818c804d35b88a12bbd2ed297e41c4d10d"},
 			wantUri: "&versionDescriptor.versionType=commit&versionDescriptor.version=6bbcbc818c804d35b88a12bbd2ed297e41c4d10d",
 		},
+		{
+			name:    "uppercase commit",
+			args:    args{ref: "6BBCBC818C804D35B88A12BBD2ED297E41C4D10D"},
+			wantUri: "&versionDescriptor.versionType=commit&versionDescriptor.version=6BBCBC818C804D35B88A12BBD2ED297E41C4D10D",
+		},
+		{
+			// A 40-character branch name used to be classified as a commit, which
+			// Azure rejects with "An object ID must be 40 characters long and only
+			// have hex digits".
+			name:    "40 character branch",
+			args:    args{ref: "feature/capacity-automation-test-3-pilot"},
+			wantUri: "&versionDescriptor.versionType=branch&versionDescriptor.version=feature/capacity-automation-test-3-pilot",
+		},
+		{
+			name:    "40 character branch of hex-only characters with a separator",
+			args:    args{ref: "abcdef0123456789abcdef0123456789abcde/01"},
+			wantUri: "&versionDescriptor.versionType=branch&versionDescriptor.version=abcdef0123456789abcdef0123456789abcde/01",
+		},
+		{
+			name:    "40 character url encoded branch",
+			args:    args{ref: "feature%2Fcapacity-automation-test-pilot"},
+			wantUri: "&versionDescriptor.versionType=branch&versionDescriptor.version=feature%2Fcapacity-automation-test-pilot",
+		},
+		{
+			name:    "tag",
+			args:    args{ref: "refs/tags/v1.0.0"},
+			wantUri: "&versionDescriptor.versionType=tag&versionDescriptor.version=v1.0.0",
+		},
+		{
+			// 40 characters including the prefix, so it must still be read as a tag.
+			name:    "40 character tag ref",
+			args:    args{ref: "refs/tags/release-2026-11-capacity-audit"},
+			wantUri: "&versionDescriptor.versionType=tag&versionDescriptor.version=release-2026-11-capacity-audit",
+		},
+		{
+			name:    "sha256 commit is not an azure object id",
+			args:    args{ref: "6bbcbc818c804d35b88a12bbd2ed297e41c4d10d6bbcbc818c804d35b88a12bb"},
+			wantUri: "&versionDescriptor.versionType=branch&versionDescriptor.version=6bbcbc818c804d35b88a12bbd2ed297e41c4d10d6bbcbc818c804d35b88a12bb",
+		},
+		{
+			name:    "empty",
+			args:    args{ref: ""},
+			wantUri: "",
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

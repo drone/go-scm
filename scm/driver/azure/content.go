@@ -205,9 +205,28 @@ func convertContentInfo(from *content) *scm.ContentInfo {
 	return to
 }
 
+// isCommitID reports whether ref is a Git object ID, i.e. exactly 40 hex
+// digits. Azure rejects a versionType=commit value that is not, so a branch
+// name that happens to be 40 characters long must not take the commit path.
+func isCommitID(ref string) bool {
+	if len(ref) != 40 {
+		return false
+	}
+	for i := 0; i < len(ref); i++ {
+		switch c := ref[i]; {
+		case c >= '0' && c <= '9':
+		case c >= 'a' && c <= 'f':
+		case c >= 'A' && c <= 'F':
+		default:
+			return false
+		}
+	}
+	return true
+}
+
 func generateURIFromRef(ref string) (uri string) {
 	if ref != "" {
-		if len(ref) == 40 {
+		if isCommitID(ref) {
 			return fmt.Sprintf("&versionDescriptor.versionType=commit&versionDescriptor.version=%s", ref)
 		} else if strings.HasPrefix(ref, "refs/tags/") {
 			return fmt.Sprintf("&versionDescriptor.versionType=tag&versionDescriptor.version=%s", scm.TrimRef(ref))
