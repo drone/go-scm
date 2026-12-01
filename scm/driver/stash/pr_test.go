@@ -232,6 +232,36 @@ func TestPullCreate(t *testing.T) {
 	}
 }
 
+func TestPullUpdate(t *testing.T) {
+	defer gock.Off()
+
+	gock.New("http://example.com:7990").
+		Put("rest/api/1.0/projects/PRJ/repos/my-repo/pull-requests/1").
+		Reply(200).
+		Type("application/json").
+		File("testdata/pr.json")
+
+	input := scm.PullRequestInput{
+		Title: "Updated Files",
+		Body:  `* added LICENSE\r\n* update files\r\n* update files`,
+	}
+
+	client, _ := New("http://example.com:7990")
+	got, _, err := client.PullRequests.Update(context.Background(), "PRJ/my-repo", 1, &input)
+	if err != nil {
+		t.Error(err)
+	}
+
+	want := new(scm.PullRequest)
+	raw, _ := ioutil.ReadFile("testdata/pr.json.golden")
+	_ = json.Unmarshal(raw, &want)
+
+	if diff := cmp.Diff(got, want); diff != "" {
+		t.Errorf("Unexpected Results")
+		t.Log(diff)
+	}
+}
+
 func TestPullCreateComment(t *testing.T) {
 	defer gock.Off()
 
