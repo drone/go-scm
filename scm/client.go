@@ -103,6 +103,14 @@ type (
 		Size    int
 		SortKey string
 		Order   string
+
+		Meta    AdditionalInfo
+		MaxPage int
+	}
+
+	AdditionalInfo struct {
+		Language       bool
+		MinAccessLevel int
 	}
 
 	// Client manages communication with a version control
