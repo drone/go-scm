@@ -34,6 +34,21 @@ func Test_encodeMemberListOptions(t *testing.T) {
 	}
 }
 
+func Test_encodeMemberListOptions_MinAccessLevel(t *testing.T) {
+	opts := scm.ListOptions{
+		Page: 10,
+		Size: 30,
+		Meta: scm.AdditionalInfo{
+			MinAccessLevel: 30,
+		},
+	}
+	want := "membership=true&min_access_level=30&page=10&per_page=30"
+	got := encodeMemberListOptions(opts)
+	if got != want {
+		t.Errorf("Want encoded list options %q, got %q", want, got)
+	}
+}
+
 func Test_encodeCommitListOptions(t *testing.T) {
 	opts := scm.CommitListOptions{
 		Page: 10,
