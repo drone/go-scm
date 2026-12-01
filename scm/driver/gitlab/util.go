@@ -54,6 +54,9 @@ func encodeListOptions(opts scm.ListOptions) string {
 func encodeMemberListOptions(opts scm.ListOptions) string {
 	params := url.Values{}
 	params.Set("membership", "true")
+	if opts.Meta.MinAccessLevel != 0 {
+		params.Set("min_access_level", strconv.Itoa(opts.Meta.MinAccessLevel))
+	}
 	if opts.Page != 0 {
 		params.Set("page", strconv.Itoa(opts.Page))
 	}
@@ -66,6 +69,9 @@ func encodeMemberListOptions(opts scm.ListOptions) string {
 func encodeRepoListOptions(opts scm.RepoListOptions) string {
 	params := url.Values{}
 	params.Set("membership", "true")
+	if opts.Meta.MinAccessLevel != 0 {
+		params.Set("min_access_level", strconv.Itoa(opts.Meta.MinAccessLevel))
+	}
 	if opts.RepoSearchTerm.RepoName != "" {
 		params.Set("search", opts.RepoSearchTerm.RepoName)
 		// search_namespaces is only valid on the flat /projects endpoint
