@@ -8,8 +8,8 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"io/ioutil"
 	"net/http"
+	"os"
 	"testing"
 
 	"github.com/google/go-cmp/cmp/cmpopts"
@@ -48,7 +48,7 @@ func TestPRFind(t *testing.T) {
 	}
 
 	want := new(scm.PullRequest)
-	raw, err := ioutil.ReadFile("testdata/pr.json.golden")
+	raw, err := os.ReadFile("testdata/pr.json.golden")
 	if err != nil {
 		t.Error(err)
 	}
@@ -91,7 +91,7 @@ func TestPRCommits(t *testing.T) {
 	}
 
 	want := []*scm.Commit{}
-	raw, err := ioutil.ReadFile("testdata/pr_commits.json.golden")
+	raw, err := os.ReadFile("testdata/pr_commits.json.golden")
 	if err != nil {
 		t.Error(err)
 	}
@@ -141,7 +141,7 @@ func TestPullCreate(t *testing.T) {
 	}
 
 	want := new(scm.PullRequest)
-	raw, _ := ioutil.ReadFile("testdata/pr.json.golden")
+	raw, _ := os.ReadFile("testdata/pr.json.golden")
 	_ = json.Unmarshal(raw, want)
 
 	if diff := cmp.Diff(got, want); diff != "" {
@@ -218,7 +218,7 @@ func TestPRComment(t *testing.T) {
 	}
 
 	want := new(scm.Comment)
-	raw, _ := ioutil.ReadFile("testdata/comment.json.golden")
+	raw, _ := os.ReadFile("testdata/comment.json.golden")
 	_ = json.Unmarshal(raw, want)
 
 	if diff := cmp.Diff(got, want,
@@ -260,7 +260,7 @@ func TestPRAddReaction(t *testing.T) {
 	}
 
 	want := new(scm.Reaction)
-	raw, _ := ioutil.ReadFile("testdata/reaction.json.golden")
+	raw, _ := os.ReadFile("testdata/reaction.json.golden")
 	_ = json.Unmarshal(raw, want)
 
 	if diff := cmp.Diff(got, want,
@@ -325,7 +325,7 @@ func TestPREditComment(t *testing.T) {
 	}
 
 	want := new(scm.Comment)
-	raw, _ := ioutil.ReadFile("testdata/comment.json.golden")
+	raw, _ := os.ReadFile("testdata/comment.json.golden")
 	_ = json.Unmarshal(raw, want)
 
 	if diff := cmp.Diff(got, want,
