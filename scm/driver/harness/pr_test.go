@@ -150,6 +150,48 @@ func TestPullCreate(t *testing.T) {
 	}
 }
 
+func TestPRUpdate(t *testing.T) {
+	defer gock.Off()
+	gock.New(gockOrigin).
+		Put("/gateway/code/api/v1/repos/thomas/pullreq/1").
+		MatchParam("accountIdentifier", "px7xd_BFRCi-pfWPYXVjvw").
+		MatchParam("orgIdentifier", "default").
+		MatchParam("projectIdentifier", "codeciintegration").
+		Reply(200).
+		Type("application/json").
+		File("testdata/pr.json")
+
+	client, _ := New(gockOrigin, harnessOrg, harnessAccount, harnessProject)
+	client.Client = &http.Client{
+		Transport: &transport.Custom{
+			Before: func(r *http.Request) {
+				r.Header.Set("x-api-key", harnessPAT)
+			},
+		},
+	}
+
+	input := scm.PullRequestInput{
+		Title:  "pull title",
+		Body:   "pull description",
+		Target: "main",
+	}
+
+	got, _, err := client.PullRequests.Update(context.Background(), harnessRepo, 1, &input)
+	if err != nil {
+		t.Error(err)
+		return
+	}
+
+	want := new(scm.PullRequest)
+	raw, _ := ioutil.ReadFile("testdata/pr.json.golden")
+	_ = json.Unmarshal(raw, want)
+
+	if diff := cmp.Diff(got, want); diff != "" {
+		t.Errorf("Unexpected Results")
+		t.Log(diff)
+	}
+}
+
 func TestPullGetPRFileDiff(t *testing.T) {
 	defer gock.Off()
 	gock.New(gockOrigin).

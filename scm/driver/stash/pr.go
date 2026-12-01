@@ -9,9 +9,10 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"github.com/drone/go-scm/scm"
 	"strings"
 	"time"
+
+	"github.com/drone/go-scm/scm"
 )
 
 // epochOrISO stores a timestamp as epoch-milliseconds.
@@ -136,6 +137,17 @@ func (s *pullService) Merge(ctx context.Context, repo string, number int) (*scm.
 	path := fmt.Sprintf("rest/api/1.0/projects/%s/repos/%s/pull-requests/%d/merge", namespace, name, number)
 	res, err := s.client.do(ctx, "POST", path, nil, nil)
 	return res, err
+}
+
+func (s *pullService) Update(ctx context.Context, repo string, number int, input *scm.PullRequestInput) (*scm.PullRequest, *scm.Response, error) {
+	namespace, name := scm.Split(repo)
+	path := fmt.Sprintf("rest/api/1.0/projects/%s/repos/%s/pull-requests/%d", namespace, name, number)
+	in := new(prInput)
+	in.Title = input.Title
+	in.Description = input.Body
+	out := new(pr)
+	res, err := s.client.do(ctx, "PUT", path, in, out)
+	return convertPullRequest(out), res, err
 }
 
 func (s *pullService) Close(ctx context.Context, repo string, number int) (*scm.Response, error) {

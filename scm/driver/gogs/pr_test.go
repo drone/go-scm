@@ -39,6 +39,14 @@ func TestPullRequestCreate(t *testing.T) {
 	}
 }
 
+func TestPullRequestUpdate(t *testing.T) {
+	client, _ := New("https://try.gogs.io")
+	_, _, err := client.PullRequests.Update(context.Background(), "gogits/gogs", 1, &scm.PullRequestInput{})
+	if err != scm.ErrNotSupported {
+		t.Errorf("Expect Not Supported error")
+	}
+}
+
 func TestPullRequestClose(t *testing.T) {
 	client, _ := New("https://try.gogs.io")
 	_, err := client.PullRequests.Close(context.Background(), "gogits/gogs", 1)
