@@ -1,10 +1,12 @@
 {
     "ID": "9",
-    "Namespace": "px7xd_BFRCi-pfWPYXVjvw/default/codeciintegration/demo",
+    "Namespace": "px7xd_BFRCi-pfWPYXVjvw/default/codeciintegration",
     "Name": "demo",
     "Branch": "main",
     "Private": true,
     "Clone": "https://qa.harness.io/code/git/px7xd_BFRCi-pfWPYXVjvw/default/codeciintegration/demo.git",
     "CloneSSH": "https://qa.harness.io/code/git/px7xd_BFRCi-pfWPYXVjvw/default/codeciintegration/demo.git",
-    "Link": "https://qa.harness.io/code/git/px7xd_BFRCi-pfWPYXVjvw/default/codeciintegration/demo.git"
+    "Link": "https://qa.harness.io/code/git/px7xd_BFRCi-pfWPYXVjvw/default/codeciintegration/demo.git",
+    "Description": "",
+    "Updated": "2023-02-03T02:03:21.066Z"
 }

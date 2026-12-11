@@ -151,6 +151,7 @@ type (
 		Owner         user      `json:"owner"`
 		Name          string    `json:"name"`
 		FullName      string    `json:"full_name"`
+		Description   string    `json:"description"`
 		Private       bool      `json:"private"`
 		Fork          bool      `json:"fork"`
 		HTMLURL       string    `json:"html_url"`
@@ -219,16 +220,18 @@ func convertRepositoryList(src []*repository) []*scm.Repository {
 
 func convertRepository(src *repository) *scm.Repository {
 	return &scm.Repository{
-		ID:        strconv.Itoa(src.ID),
-		Namespace: userLogin(&src.Owner),
-		Name:      src.Name,
-		Perm:      convertPerm(src.Permissions),
-		Branch:    src.DefaultBranch,
-		Private:   src.Private,
-		Clone:     src.CloneURL,
-		CloneSSH:  src.SSHURL,
-		Link:      src.HTMLURL,
-		Archived:  src.Archived,
+		ID:          strconv.Itoa(src.ID),
+		Namespace:   userLogin(&src.Owner),
+		Name:        src.Name,
+		Description: src.Description,
+		Perm:        convertPerm(src.Permissions),
+		Branch:      src.DefaultBranch,
+		Private:     src.Private,
+		Clone:       src.CloneURL,
+		CloneSSH:    src.SSHURL,
+		Link:        src.HTMLURL,
+		Archived:    src.Archived,
+		Updated:     src.UpdatedAt,
 	}
 }
 

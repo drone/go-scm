@@ -13,5 +13,6 @@
     "CloneSSH": "git@localhost:drone/cover.git",
     "Link": "http://gogs.io/drone/cover",
     "Created": "0001-01-01T00:00:00Z",
-    "Updated": "0001-01-01T00:00:00Z"
+    "Updated": "2017-11-16T22:07:01Z",
+    "Description": ""
 }

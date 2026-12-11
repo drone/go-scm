@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"strconv"
+	"time"
 
 	"github.com/drone/go-scm/scm"
 )
@@ -245,17 +246,22 @@ func convertRepositoryList(src []*repository) []*scm.Repository {
 }
 
 func convertRepository(src *repository) *scm.Repository {
+	namespace, _ := scm.SplitWithStrategy(src.Path, scm.SplitLastSeparator)
+	var updated time.Time
+	if src.Updated != 0 {
+		updated = time.UnixMilli(src.Updated).UTC()
+	}
 	return &scm.Repository{
-		ID:        strconv.Itoa(src.ID),
-		Namespace: src.Path,
-		Name:      src.UID,
-		Branch:    src.DefaultBranch,
-		Private:   !src.IsPublic,
-		Clone:     src.GitURL,
-		CloneSSH:  src.GitURL,
-		Link:      src.GitURL,
-		// Created:   time.Unix(src.Created, 0),
-		//		Updated:   time.Unix(src.Updated, 0),
+		ID:          strconv.Itoa(src.ID),
+		Namespace:   namespace,
+		Name:        src.UID,
+		Description: src.Description,
+		Branch:      src.DefaultBranch,
+		Private:     !src.IsPublic,
+		Clone:       src.GitURL,
+		CloneSSH:    src.GitURL,
+		Link:        src.GitURL,
+		Updated:     updated,
 	}
 }
 

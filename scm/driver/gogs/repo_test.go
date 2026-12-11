@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"io/ioutil"
 	"testing"
+	"time"
 
 	"github.com/drone/go-scm/scm"
 	"github.com/google/go-cmp/cmp"
@@ -18,6 +19,21 @@ import (
 //
 // repository sub-tests
 //
+
+func TestConvertRepositoryMetadata(t *testing.T) {
+	updated := time.Date(2024, 3, 15, 10, 30, 0, 0, time.UTC)
+	got := convertRepository(&repository{
+		Description: "Gogs repository",
+		UpdatedAt:   updated,
+	})
+
+	if got.Description != "Gogs repository" {
+		t.Errorf("Want description %q, got %q", "Gogs repository", got.Description)
+	}
+	if !got.Updated.Equal(updated) {
+		t.Errorf("Want updated time %v, got %v", updated, got.Updated)
+	}
+}
 
 func TestRepositoryFind(t *testing.T) {
 	defer gock.Off()

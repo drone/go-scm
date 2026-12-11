@@ -20,13 +20,14 @@ type cloneLink struct {
 }
 
 type repository struct {
-	UUID       string    `json:"uuid"`
-	SCM        string    `json:"scm"`
-	FullName   string    `json:"full_name"`
-	IsPrivate  bool      `json:"is_private"`
-	CreatedOn  time.Time `json:"created_on"`
-	UpdatedOn  time.Time `json:"updated_on"`
-	Mainbranch struct {
+	UUID        string    `json:"uuid"`
+	SCM         string    `json:"scm"`
+	FullName    string    `json:"full_name"`
+	Description string    `json:"description"`
+	IsPrivate   bool      `json:"is_private"`
+	CreatedOn   time.Time `json:"created_on"`
+	UpdatedOn   time.Time `json:"updated_on"`
+	Mainbranch  struct {
 		Type string `json:"type"`
 		Name string `json:"name"`
 	} `json:"mainbranch"`
@@ -303,16 +304,17 @@ func convertRepositoryList(from *repositories) []*scm.Repository {
 func convertRepository(from *repository) *scm.Repository {
 	namespace, name := scm.Split(from.FullName)
 	return &scm.Repository{
-		ID:        from.UUID,
-		Name:      name,
-		Namespace: namespace,
-		Link:      from.Links.HTML.Href,
-		Branch:    from.Mainbranch.Name,
-		Private:   from.IsPrivate,
-		CloneSSH:  extractCloneLink(from.Links.Clone, "ssh"),
-		Clone:     anonymizeLink(extractCloneLink(from.Links.Clone, "https", "http")),
-		Created:   from.CreatedOn,
-		Updated:   from.UpdatedOn,
+		ID:          from.UUID,
+		Name:        name,
+		Namespace:   namespace,
+		Description: from.Description,
+		Link:        from.Links.HTML.Href,
+		Branch:      from.Mainbranch.Name,
+		Private:     from.IsPrivate,
+		CloneSSH:    extractCloneLink(from.Links.Clone, "ssh"),
+		Clone:       anonymizeLink(extractCloneLink(from.Links.Clone, "https", "http")),
+		Created:     from.CreatedOn,
+		Updated:     from.UpdatedOn,
 	}
 }
 
