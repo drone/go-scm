@@ -9,6 +9,7 @@
     "Branch": "main",
     "Created": "2021-02-02T04:41:22Z",
     "Updated": "2025-03-24T08:01:37Z",
+    "LanguagesURL": "https://api.github.com/repos/shivamnegi94/testrepo/languages",
     "Private": false,
     "Visibility": 1,
     "Perm": {}
