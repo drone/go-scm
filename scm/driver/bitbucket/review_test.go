@@ -7,7 +7,7 @@ package bitbucket
 import (
 	"context"
 	"encoding/json"
-	"io/ioutil"
+	"os"
 	"testing"
 
 	"github.com/drone/go-scm/scm"
@@ -70,7 +70,7 @@ func TestReviewCreate(t *testing.T) {
 	}
 
 	want := new(scm.Review)
-	raw, _ := ioutil.ReadFile("testdata/review.json.golden")
+	raw, _ := os.ReadFile("testdata/review.json.golden")
 	json.Unmarshal(raw, want)
 
 	if diff := cmp.Diff(got, want); diff != "" {
