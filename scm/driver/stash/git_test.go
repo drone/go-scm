@@ -119,6 +119,51 @@ func TestGitListCommits(t *testing.T) {
 	}
 }
 
+func TestGitListCommitsWithPathAndSize(t *testing.T) {
+	defer gock.Off()
+
+	gock.New("http://example.com:7990").
+		Get("/rest/api/1.0/projects/PRJ/repos/my-repo/commits").
+		MatchParam("until", "feature/a b").
+		MatchParam("path", "dir/my file&x.yaml").
+		MatchParam("limit", "1").
+		Reply(200).
+		Type("application/json").
+		File("testdata/commits.json")
+
+	client, _ := New("http://example.com:7990")
+	_, _, err := client.Git.ListCommits(context.Background(), "PRJ/my-repo", scm.CommitListOptions{
+		Ref: "feature/a b", Path: "dir/my file&x.yaml", Size: 1, Page: 1,
+	})
+	if err != nil {
+		t.Error(err)
+	}
+	if !gock.IsDone() {
+		t.Errorf("expected commits request with limit=1 and encoded params")
+	}
+}
+
+func TestGitListCommitsPagination(t *testing.T) {
+	defer gock.Off()
+
+	gock.New("http://example.com:7990").
+		Get("/rest/api/1.0/projects/PRJ/repos/my-repo/commits").
+		MatchParam("limit", "10").
+		MatchParam("start", "20").
+		Reply(200).
+		Type("application/json").
+		File("testdata/commits.json")
+
+	client, _ := New("http://example.com:7990")
+	_, _, err := client.Git.ListCommits(context.Background(), "PRJ/my-repo", scm.CommitListOptions{Ref: "main", Size: 10, Page: 3})
+	if err != nil {
+		t.Error(err)
+	}
+	if !gock.IsDone() {
+		t.Errorf("expected commits request with limit=10&start=20")
+	}
+}
+
 func TestGitListBranches(t *testing.T) {
 	defer gock.Off()
 

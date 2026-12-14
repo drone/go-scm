@@ -46,6 +46,23 @@ func encodeListOptionsV2(opts scm.ListOptions) string {
 	return params.Encode()
 }
 
+// encodeCommitListOptions encodes commit list options. limit and start are
+// only sent when a page size is given, otherwise the server defaults apply.
+func encodeCommitListOptions(opts scm.CommitListOptions) string {
+	params := url.Values{}
+	params.Set("until", opts.Ref)
+	if opts.Path != "" {
+		params.Set("path", opts.Path)
+	}
+	if opts.Size > 0 {
+		params.Set("limit", strconv.Itoa(opts.Size))
+		if opts.Page > 1 {
+			params.Set("start", strconv.Itoa((opts.Page-1)*opts.Size))
+		}
+	}
+	return params.Encode()
+}
+
 func encodeBranchListOptions(opts scm.BranchListOptions) string {
 	params := url.Values{}
 	if opts.SearchTerm != "" {
