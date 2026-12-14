@@ -8,6 +8,8 @@ import (
 	"context"
 	"encoding/json"
 	"io/ioutil"
+	"net/http"
+	"net/http/httptest"
 	"testing"
 
 	"github.com/drone/go-scm/scm"
@@ -316,6 +318,49 @@ func TestRepositoryListV2(t *testing.T) {
 		t.Error(err)
 	}
 	got = append(got, repos...)
+
+	want := []*scm.Repository{}
+	raw, _ := ioutil.ReadFile("testdata/repos_filter.json.golden")
+	json.Unmarshal(raw, &want)
+
+	if diff := cmp.Diff(got, want); diff != "" {
+		t.Errorf("Unexpected Results")
+		t.Log(diff)
+	}
+}
+
+func TestRepositoryListNamespace(t *testing.T) {
+	var gotPath string
+	var gotQuery string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		gotPath = r.URL.Path
+		gotQuery = r.URL.RawQuery
+		w.Header().Set("Content-Type", "application/json")
+		raw, err := ioutil.ReadFile("testdata/repos_filter.json")
+		if err != nil {
+			t.Errorf("failed reading fixture: %v", err)
+			w.WriteHeader(http.StatusInternalServerError)
+			return
+		}
+		_, _ = w.Write(raw)
+	}))
+	defer srv.Close()
+
+	client, err := New(srv.URL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, _, err := client.Repositories.ListNamespace(context.Background(), "atlassian", scm.ListOptions{Page: 1, Size: 30})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if gotPath != "/2.0/repositories/atlassian" {
+		t.Errorf("Want path %q, got %q", "/2.0/repositories/atlassian", gotPath)
+	}
+	if gotQuery != "page=1&pagelen=30" {
+		t.Errorf("Want query %q without role=member, got %q", "page=1&pagelen=30", gotQuery)
+	}
 
 	want := []*scm.Repository{}
 	raw, _ := ioutil.ReadFile("testdata/repos_filter.json.golden")
