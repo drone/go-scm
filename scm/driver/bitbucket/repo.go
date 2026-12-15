@@ -189,7 +189,7 @@ func (s *repositoryService) ListV2(ctx context.Context, opts scm.RepoListOptions
 }
 
 func (s *repositoryService) ListNamespace(ctx context.Context, namespace string, opts scm.ListOptions) ([]*scm.Repository, *scm.Response, error) {
-	path := fmt.Sprintf("2.0/repositories/%s?%s", namespace, encodeListRoleOptions(opts))
+	path := fmt.Sprintf("2.0/repositories/%s?%s", namespace, encodeListOptions(opts))
 	if opts.URL != "" {
 		path = opts.URL
 	}
