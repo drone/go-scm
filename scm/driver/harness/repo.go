@@ -246,13 +246,14 @@ func convertRepositoryList(src []*repository) []*scm.Repository {
 }
 
 func convertRepository(src *repository) *scm.Repository {
+	namespace, _ := scm.SplitWithStrategy(src.Path, scm.SplitLastSeparator)
 	var updated time.Time
 	if src.Updated != 0 {
 		updated = time.UnixMilli(src.Updated).UTC()
 	}
 	return &scm.Repository{
 		ID:          strconv.Itoa(src.ID),
-		Namespace:   src.Path,
+		Namespace:   namespace,
 		Name:        src.UID,
 		Description: src.Description,
 		Branch:      src.DefaultBranch,

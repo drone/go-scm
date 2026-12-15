@@ -20,6 +20,27 @@ import (
 	"github.com/h2non/gock"
 )
 
+func TestConvertRepositoryNamespace(t *testing.T) {
+	tests := []struct {
+		name string
+		path string
+		want string
+	}{
+		{name: "project scope", path: "account/org/project/repository", want: "account/org/project"},
+		{name: "org scope", path: "account/org/repository", want: "account/org"},
+		{name: "account scope", path: "account/repository", want: "account"},
+		{name: "empty path", path: "", want: ""},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			got := convertRepository(&repository{Path: tc.path})
+			if got.Namespace != tc.want {
+				t.Errorf("Want namespace %q, got %q", tc.want, got.Namespace)
+			}
+		})
+	}
+}
+
 func TestConvertRepositoryMetadata(t *testing.T) {
 	const updatedMillis = int64(1675389801066)
 	got := convertRepository(&repository{
@@ -28,6 +49,9 @@ func TestConvertRepositoryMetadata(t *testing.T) {
 		Updated:     updatedMillis,
 	})
 
+	if got.Namespace != "account/org/project" {
+		t.Errorf("Want namespace %q, got %q", "account/org/project", got.Namespace)
+	}
 	if got.Description != "Harness repository" {
 		t.Errorf("Want description %q, got %q", "Harness repository", got.Description)
 	}

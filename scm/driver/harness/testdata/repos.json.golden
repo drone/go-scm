@@ -1,7 +1,7 @@
 [
     {
         "ID": "9",
-        "Namespace": "px7xd_BFRCi-pfWPYXVjvw/default/codeciintegration/demo",
+        "Namespace": "px7xd_BFRCi-pfWPYXVjvw/default/codeciintegration",
         "Name": "demo",
         "Branch": "main",
         "Private": true,
@@ -13,7 +13,7 @@
     },
     {
         "ID": "11",
-        "Namespace": "px7xd_BFRCi-pfWPYXVjvw/default/codeciintegration/thomas",
+        "Namespace": "px7xd_BFRCi-pfWPYXVjvw/default/codeciintegration",
         "Name": "thomas",
         "Branch": "main",
         "Private": false,
