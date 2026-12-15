@@ -2,6 +2,7 @@
     "slug": "my-repo",
     "id": 1,
     "name": "my-repo",
+    "description": "My repository",
     "scmId": "git",
     "state": "AVAILABLE",
     "statusMessage": "Available",

@@ -13,6 +13,7 @@
     "CloneSSH": "git@try.gitea.io:go-gitea/gitea.git",
     "Link": "https://try.gitea.io/go-gitea/gitea",
     "Created": "0001-01-01T00:00:00Z",
-    "Updated": "0001-01-01T00:00:00Z",
-    "Archived": false
+    "Updated": "2017-11-16T22:07:01Z",
+    "Archived": false,
+    "Description": ""
 }

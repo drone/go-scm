@@ -14,7 +14,8 @@
         "CloneSSH": "ssh://git@gts-it.fnb.co.za:7999/pengine/product-engine.git",
         "Link": "https://gts-it.fnb.co.za/stash/projects/PENGINE/repos/product-engine/browse",
         "Created": "0001-01-01T00:00:00Z",
-        "Updated": "0001-01-01T00:00:00Z"
+        "Updated": "0001-01-01T00:00:00Z",
+        "Description": "Product Engine"
     },
     "Before": "c112673b9efd82794bf73a1ff6ff8ad6708e9df5",
     "After": "d29fa17bbe9979c3f603e0f11574735da88bf27f",

@@ -18,17 +18,19 @@ import (
 )
 
 type repository struct {
-	ID            int         `json:"id"`
-	Path          string      `json:"path"`
-	PathNamespace string      `json:"path_with_namespace"`
-	DefaultBranch string      `json:"default_branch"`
-	Visibility    string      `json:"visibility"`
-	Archived      bool        `json:"archived"`
-	WebURL        string      `json:"web_url"`
-	SSHURL        string      `json:"ssh_url_to_repo"`
-	HTTPURL       string      `json:"http_url_to_repo"`
-	Namespace     namespace   `json:"namespace"`
-	Permissions   permissions `json:"permissions"`
+	ID             int         `json:"id"`
+	Path           string      `json:"path"`
+	PathNamespace  string      `json:"path_with_namespace"`
+	Description    string      `json:"description"`
+	DefaultBranch  string      `json:"default_branch"`
+	Visibility     string      `json:"visibility"`
+	Archived       bool        `json:"archived"`
+	WebURL         string      `json:"web_url"`
+	SSHURL         string      `json:"ssh_url_to_repo"`
+	HTTPURL        string      `json:"http_url_to_repo"`
+	LastActivityAt time.Time   `json:"last_activity_at"`
+	Namespace      namespace   `json:"namespace"`
+	Permissions    permissions `json:"permissions"`
 }
 
 type namespace struct {
@@ -215,16 +217,18 @@ func convertRepositoryList(from []*repository) []*scm.Repository {
 // to the common repository structure.
 func convertRepository(from *repository) *scm.Repository {
 	to := &scm.Repository{
-		ID:         strconv.Itoa(from.ID),
-		Namespace:  from.Namespace.Path,
-		Name:       from.Path,
-		Branch:     from.DefaultBranch,
-		Archived:   from.Archived,
-		Private:    scm.ConvertPrivate(from.Visibility),
-		Visibility: scm.ConvertVisibility(from.Visibility),
-		Clone:      from.HTTPURL,
-		CloneSSH:   from.SSHURL,
-		Link:       from.WebURL,
+		ID:          strconv.Itoa(from.ID),
+		Namespace:   from.Namespace.Path,
+		Name:        from.Path,
+		Description: from.Description,
+		Branch:      from.DefaultBranch,
+		Archived:    from.Archived,
+		Private:     scm.ConvertPrivate(from.Visibility),
+		Visibility:  scm.ConvertVisibility(from.Visibility),
+		Clone:       from.HTTPURL,
+		CloneSSH:    from.SSHURL,
+		Link:        from.WebURL,
+		Updated:     from.LastActivityAt,
 		Perm: &scm.Perm{
 			Pull:  true,
 			Push:  canPush(from),

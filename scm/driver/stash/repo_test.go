@@ -16,6 +16,17 @@ import (
 	"github.com/h2non/gock"
 )
 
+func TestConvertRepositoryMetadata(t *testing.T) {
+	got := convertRepository(&repository{Description: "Stash repository"})
+
+	if got.Description != "Stash repository" {
+		t.Errorf("Want description %q, got %q", "Stash repository", got.Description)
+	}
+	if !got.Updated.IsZero() {
+		t.Errorf("Want zero updated time, got %v", got.Updated)
+	}
+}
+
 func TestRepositoryFind(t *testing.T) {
 	defer gock.Off()
 

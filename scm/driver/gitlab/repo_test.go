@@ -11,6 +11,7 @@ import (
 	"io/ioutil"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/drone/go-scm/scm"
 	"github.com/google/go-cmp/cmp"
@@ -19,7 +20,27 @@ import (
 
 // TODO(bradrydzewski) repository html link is missing
 // TODO(bradrydzewski) repository create date is missing
-// TODO(bradrydzewski) repository update date is missing
+
+func TestConvertRepositoryMetadata(t *testing.T) {
+	updated := time.Date(2024, 3, 15, 10, 30, 0, 0, time.UTC)
+	got := convertRepository(&repository{
+		Path:           "diaspora",
+		Description:    "GitLab repository",
+		LastActivityAt: updated,
+	})
+
+	if got.Description != "GitLab repository" {
+		t.Errorf("Want description %q, got %q", "GitLab repository", got.Description)
+	}
+	if !got.Updated.Equal(updated) {
+		t.Errorf("Want updated time %v, got %v", updated, got.Updated)
+	}
+
+	got = convertRepository(&repository{})
+	if !got.Updated.IsZero() {
+		t.Errorf("Want zero updated time, got %v", got.Updated)
+	}
+}
 
 func TestRepositoryFind(t *testing.T) {
 	defer gock.Off()

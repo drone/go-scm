@@ -9,5 +9,6 @@
     "CloneSSH": "ssh://git@example.com:7999/prj/my-repo.git",
     "Link": "http://example.com:7990/projects/PRJ/repos/my-repo/browse",
     "Created": "0001-01-01T00:00:00Z",
-    "Updated": "0001-01-01T00:00:00Z"
+    "Updated": "0001-01-01T00:00:00Z",
+    "Description": "My repository"
 }

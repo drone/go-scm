@@ -18,6 +18,7 @@ type repository struct {
 	Slug          string `json:"slug"`
 	ID            int    `json:"id"`
 	Name          string `json:"name"`
+	Description   string `json:"description"`
 	ScmID         string `json:"scmId"`
 	State         string `json:"state"`
 	StatusMessage string `json:"statusMessage"`
@@ -315,14 +316,15 @@ func convertRepositoryList(from *repositories) []*scm.Repository {
 // to the common repository structure.
 func convertRepository(from *repository) *scm.Repository {
 	return &scm.Repository{
-		ID:        strconv.Itoa(from.ID),
-		Name:      from.Slug,
-		Namespace: from.Project.Key,
-		Link:      extractSelfLink(from.Links.Self),
-		Branch:    "master",
-		Private:   !from.Public,
-		CloneSSH:  extractLink(from.Links.Clone, "ssh"),
-		Clone:     anonymizeLink(extractLink(from.Links.Clone, "http")),
+		ID:          strconv.Itoa(from.ID),
+		Name:        from.Slug,
+		Namespace:   from.Project.Key,
+		Description: from.Description,
+		Link:        extractSelfLink(from.Links.Self),
+		Branch:      "master",
+		Private:     !from.Public,
+		CloneSSH:    extractLink(from.Links.Clone, "ssh"),
+		Clone:       anonymizeLink(extractLink(from.Links.Clone, "http")),
 	}
 }
 

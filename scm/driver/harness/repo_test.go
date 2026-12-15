@@ -11,6 +11,7 @@ import (
 	"io/ioutil"
 	"net/http"
 	"testing"
+	"time"
 
 	"github.com/drone/go-scm/scm"
 	"github.com/drone/go-scm/scm/transport"
@@ -18,6 +19,28 @@ import (
 	"github.com/google/go-cmp/cmp/cmpopts"
 	"github.com/h2non/gock"
 )
+
+func TestConvertRepositoryMetadata(t *testing.T) {
+	const updatedMillis = int64(1675389801066)
+	got := convertRepository(&repository{
+		Path:        "account/org/project/repository",
+		Description: "Harness repository",
+		Updated:     updatedMillis,
+	})
+
+	if got.Description != "Harness repository" {
+		t.Errorf("Want description %q, got %q", "Harness repository", got.Description)
+	}
+	wantUpdated := time.UnixMilli(updatedMillis).UTC()
+	if !got.Updated.Equal(wantUpdated) {
+		t.Errorf("Want updated time %v, got %v", wantUpdated, got.Updated)
+	}
+
+	got = convertRepository(&repository{})
+	if !got.Updated.IsZero() {
+		t.Errorf("Want zero updated time, got %v", got.Updated)
+	}
+}
 
 func TestRepositoryFind(t *testing.T) {
 	if harnessPAT == "" {

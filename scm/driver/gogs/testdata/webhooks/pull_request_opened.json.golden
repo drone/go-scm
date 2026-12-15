@@ -11,7 +11,8 @@
     "CloneSSH": "git@localhost:gogits/hello-world.git",
     "Link": "http://try.gogs.io/gogits/hello-world",
     "Created": "0001-01-01T00:00:00Z",
-    "Updated": "0001-01-01T00:00:00Z"
+    "Updated": "2017-12-09T07:20:24Z",
+    "Description": ""
   },
   "PullRequest": {
     "Number": 2,
