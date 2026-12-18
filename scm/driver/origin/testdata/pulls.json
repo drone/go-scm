@@ -1,0 +1,35 @@
+{
+  "pullRequests": [
+    {
+      "id": "pr_01k2ja2000e0080000000000d4",
+      "number": "17",
+      "state": "open",
+      "draft": true,
+      "merged": false,
+      "title": "Add launch telemetry",
+      "head": { "ref": "add-telemetry", "sha": "9a41f0c3d2b8e7f6a5c4d3e2f1b0a9c8d7e6f5a4" },
+      "base": { "ref": "main", "sha": "3b1f9c2d8a7e6f5049c8b7a6d5e4f3a2b1c0d9e8" },
+      "author": {
+        "app": { "id": "app_01k2ja2000e0080000000000a1", "displayName": "Harness" }
+      },
+      "createdAt": "2026-08-01T09:30:00Z",
+      "updatedAt": "2026-08-02T14:45:00Z"
+    },
+    {
+      "id": "pr_01k2ja2000e0080000000000d5",
+      "number": "18",
+      "state": "open",
+      "draft": false,
+      "merged": false,
+      "title": "Fix typo",
+      "head": { "ref": "fix-typo", "sha": "1111111111111111111111111111111111111111" },
+      "base": { "ref": "main", "sha": "3b1f9c2d8a7e6f5049c8b7a6d5e4f3a2b1c0d9e8" },
+      "author": {
+        "serviceAccount": { "id": "sa_01k2ja2000e0080000000000b2", "displayName": "Cursor" }
+      },
+      "createdAt": "2026-08-03T09:30:00Z",
+      "updatedAt": "2026-08-03T09:30:00Z"
+    }
+  ],
+  "nextPageToken": "cursor_pulls_2"
+}

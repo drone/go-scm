@@ -1,0 +1,48 @@
+{
+  "deliveryId": "whd_01k2ja2000e0080000000000w2",
+  "appId": "app_01k2ja2000e0080000000000a1",
+  "installationId": "i_01k2ja2000e0080000000000i1",
+  "event": {
+    "id": "evt_01k2ja2000e0080000000000e2",
+    "type": "pull_request.merged",
+    "eventTime": "2026-08-02T14:45:00Z",
+    "payload": {
+      "repository": {
+        "id": "repo_01k2ja2000e0080000000000q4",
+        "name": "rocket",
+        "owner": {
+          "slug": "acme",
+          "id": "ns_01k2ja2000e0080000000000p3",
+          "type": "team"
+        }
+      },
+      "pullRequest": {
+        "id": "pr_01k2ja2000e0080000000000d4",
+        "number": "17",
+        "state": "closed",
+        "draft": false,
+        "merged": true,
+        "title": "Add launch telemetry",
+        "body": "Adds structured launch telemetry to the ignition path.",
+        "head": {
+          "ref": "add-telemetry",
+          "sha": "9a41f0c3d2b8e7f6a5c4d3e2f1b0a9c8d7e6f5a4"
+        },
+        "base": {
+          "ref": "main",
+          "sha": "3b1f9c2d8a7e6f5049c8b7a6d5e4f3a2b1c0d9e8"
+        },
+        "author": {
+          "user": {
+            "id": "user_01k2ja2000e0080000000000c3",
+            "email": "jane@acme.dev"
+          }
+        },
+        "createdAt": "2026-08-01T09:30:00Z",
+        "updatedAt": "2026-08-02T14:45:00Z",
+        "mergeCommitSha": "5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b7c6d",
+        "webUrl": "https://cursor.com/codebase/acme/rocket/pull/17"
+      }
+    }
+  }
+}

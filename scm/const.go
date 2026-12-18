@@ -181,6 +181,7 @@ const (
 	DriverGitee
 	DriverAzure
 	DriverHarness
+	DriverOrigin
 )
 
 // String returns the string representation of Driver.
@@ -206,6 +207,8 @@ func (d Driver) String() (s string) {
 		return "azure"
 	case DriverHarness:
 		return "harness"
+	case DriverOrigin:
+		return "origin"
 	default:
 		return "unknown"
 	}

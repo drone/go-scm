@@ -1,0 +1,43 @@
+{
+  "commits": [
+    {
+      "sha": "9a41f0c3d2b8e7f6a5c4d3e2f1b0a9c8d7e6f5a4",
+      "commit": {
+        "author": {
+          "name": "Jane Doe",
+          "email": "jane@acme.dev",
+          "date": "2026-08-01T09:30:00Z"
+        },
+        "committer": {
+          "name": "Jane Doe",
+          "email": "jane@acme.dev",
+          "date": "2026-08-01T09:30:00Z"
+        },
+        "message": "Add launch telemetry"
+      },
+      "parents": [
+        {
+          "sha": "3b1f9c2d8a7e6f5049c8b7a6d5e4f3a2b1c0d9e8"
+        }
+      ],
+      "webUrl": "https://cursor.com/codebase/acme/rocket/commit/9a41f0c3d2b8e7f6a5c4d3e2f1b0a9c8d7e6f5a4"
+    },
+    {
+      "sha": "3b1f9c2d8a7e6f5049c8b7a6d5e4f3a2b1c0d9e8",
+      "commit": {
+        "author": {
+          "name": "Jane Doe",
+          "email": "jane@acme.dev",
+          "date": "2026-07-31T08:00:00Z"
+        },
+        "committer": {
+          "name": "Jane Doe",
+          "email": "jane@acme.dev",
+          "date": "2026-07-31T08:00:00Z"
+        },
+        "message": "Initial commit"
+      }
+    }
+  ],
+  "nextPageToken": "cursor_page_2"
+}

@@ -1,0 +1,24 @@
+{
+  "checkRuns": [
+    {
+      "id": "cr_01k2ja2000e0080000000000b2",
+      "key": "ci/harness",
+      "name": "Harness CI",
+      "status": "completed",
+      "conclusion": "success",
+      "detailsUrl": "https://ci.example.com/builds/42",
+      "output": {
+        "title": "Harness CI",
+        "summary": "Build passed"
+      }
+    },
+    {
+      "id": "cr_01k2ja2000e0080000000000b3",
+      "key": "ci/lint",
+      "name": "Lint",
+      "status": "in_progress",
+      "detailsUrl": "https://ci.example.com/builds/43"
+    }
+  ],
+  "nextPageToken": "cr_page_2"
+}

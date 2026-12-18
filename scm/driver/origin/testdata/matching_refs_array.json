@@ -1,0 +1,9 @@
+[
+  {
+    "ref": "refs/tags/v1.0.0",
+    "object": {
+      "sha": "9a41f0c3d2b8e7f6a5c4d3e2f1b0a9c8d7e6f5a4",
+      "type": "commit"
+    }
+  }
+]

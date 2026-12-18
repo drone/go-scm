@@ -1,0 +1,47 @@
+{
+  "files": [
+    {
+      "filename": "src/telemetry.ts",
+      "status": "modified",
+      "additions": 6,
+      "deletions": 3,
+      "changes": 9,
+      "patch": "@@ -12,6 +12,9 @@\n import { ignite } from \"./ignition\";\n"
+    },
+    {
+      "filename": "src/new.ts",
+      "status": "added",
+      "additions": 10,
+      "deletions": 0,
+      "changes": 10,
+      "patch": "@@ -0,0 +1,10 @@\n"
+    },
+    {
+      "filename": "src/old.ts",
+      "status": "removed",
+      "additions": 0,
+      "deletions": 4,
+      "changes": 4,
+      "patch": "@@ -1,4 +0,0 @@\n"
+    },
+    {
+      "filename": "src/renamed.ts",
+      "status": "renamed",
+      "previousFilename": "src/before.ts",
+      "additions": 0,
+      "deletions": 0,
+      "changes": 0,
+      "patch": ""
+    },
+    {
+      "filename": "src/copy.ts",
+      "status": "copied",
+      "previousFilename": "src/original.ts",
+      "additions": 0,
+      "deletions": 0,
+      "changes": 0,
+      "patch": ""
+    }
+  ],
+  "nextPageToken": "cursor_files_2"
+}

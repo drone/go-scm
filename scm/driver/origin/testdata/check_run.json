@@ -1,0 +1,20 @@
+{
+  "checkSuite": {
+    "id": "cs_01k2ja2000e0080000000000a1",
+    "key": "ci/harness",
+    "name": "Harness CI"
+  },
+  "checkRun": {
+    "id": "cr_01k2ja2000e0080000000000b2",
+    "key": "ci/harness",
+    "name": "Harness CI",
+    "status": "completed",
+    "conclusion": "success",
+    "detailsUrl": "https://ci.example.com/builds/42",
+    "output": {
+      "title": "Harness CI",
+      "summary": "Build passed"
+    }
+  },
+  "outcome": "created"
+}
