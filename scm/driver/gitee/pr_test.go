@@ -267,6 +267,42 @@ func TestPullCreate(t *testing.T) {
 	t.Run("Request", testRequest(res))
 }
 
+func TestPullUpdate(t *testing.T) {
+	defer gock.Off()
+
+	gock.New("https://gitee.com/api/v5").
+		Patch("/repos/kit101/drone-yml-test/pulls/6").
+		Reply(200).
+		Type("application/json").
+		SetHeaders(mockHeaders).
+		File("testdata/pr.json")
+
+	input := scm.PullRequestInput{
+		Title:  "new-feature",
+		Body:   "Please pull these awesome changes",
+		Source: "crud",
+		Target: "master",
+	}
+
+	client := NewDefault()
+	got, res, err := client.PullRequests.Update(context.Background(), "kit101/drone-yml-test", 6, &input)
+	if err != nil {
+		t.Error(err)
+		return
+	}
+
+	want := new(scm.PullRequest)
+	raw, _ := ioutil.ReadFile("testdata/pr.json.golden")
+	json.Unmarshal(raw, want)
+
+	if diff := cmp.Diff(got, want); diff != "" {
+		t.Errorf("Unexpected Results")
+		t.Log(diff)
+	}
+
+	t.Run("Request", testRequest(res))
+}
+
 func TestPullCommentCreate(t *testing.T) {
 	defer gock.Off()
 

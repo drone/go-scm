@@ -100,3 +100,27 @@ func TestPullListCommits(t *testing.T) {
 		t.Log(diff)
 	}
 }
+
+func TestPullClose(t *testing.T) {
+	defer gock.Off()
+
+	gock.New("https:/dev.azure.com/").
+		Patch("/ORG/PROJ/_apis/git/repositories/REPOID/pullrequests/1").
+		MatchParam("api-version", "6.0").
+		Reply(200).
+		Type("application/json")
+
+	client := NewDefault("ORG", "PROJ")
+	_, err := client.PullRequests.Close(context.Background(), "REPOID", 1)
+	if err != nil {
+		t.Error(err)
+	}
+}
+
+func TestPullUpdate(t *testing.T) {
+	client := NewDefault("ORG", "PROJ")
+	_, _, err := client.PullRequests.Update(context.Background(), "REPOID", 1, &scm.PullRequestInput{})
+	if err != scm.ErrNotSupported {
+		t.Errorf("Expect Not Supported error, got %v", err)
+	}
+}

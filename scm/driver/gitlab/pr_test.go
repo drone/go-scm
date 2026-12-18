@@ -187,6 +187,45 @@ func TestPullCreate(t *testing.T) {
 	t.Run("Rate", testRate(res))
 }
 
+func TestPullUpdate(t *testing.T) {
+	defer gock.Off()
+
+	input := scm.PullRequestInput{
+		Title:  "JS fix",
+		Body:   "Signed-off-by: Dmitriy Zaporozhets <dmitriy.zaporozhets@gmail.com>",
+		Target: "master",
+	}
+
+	gock.New("https://gitlab.com").
+		Put("/api/v4/projects/diaspora/diaspora/merge_requests/1347").
+		MatchParam("title", input.Title).
+		MatchParam("description", input.Body).
+		MatchParam("target_branch", input.Target).
+		Reply(200).
+		Type("application/json").
+		SetHeaders(mockHeaders).
+		File("testdata/merge.json")
+
+	client := NewDefault()
+	got, res, err := client.PullRequests.Update(context.Background(), "diaspora/diaspora", 1347, &input)
+	if err != nil {
+		t.Error(err)
+		return
+	}
+
+	want := new(scm.PullRequest)
+	raw, _ := ioutil.ReadFile("testdata/merge.json.golden")
+	json.Unmarshal(raw, want)
+
+	if diff := cmp.Diff(got, want); diff != "" {
+		t.Errorf("Unexpected Results")
+		t.Log(diff)
+	}
+
+	t.Run("Request", testRequest(res))
+	t.Run("Rate", testRate(res))
+}
+
 func TestPullCommentFind(t *testing.T) {
 	defer gock.Off()
 

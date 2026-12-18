@@ -279,6 +279,42 @@ func TestPullCreate(t *testing.T) {
 	t.Run("rate", testRate(res))
 }
 
+func TestPullUpdate(t *testing.T) {
+	defer gock.Off()
+
+	gock.New("https://api.github.com").
+		Patch("/repos/octocat/hello-world/pulls/1347").
+		Reply(200).
+		Type("application/json").
+		SetHeaders(mockHeaders).
+		File("testdata/pr.json")
+
+	input := scm.PullRequestInput{
+		Title:  "new-feature",
+		Body:   "Please pull these awesome changes",
+		Target: "master",
+	}
+
+	client := NewDefault()
+	got, res, err := client.PullRequests.Update(context.Background(), "octocat/hello-world", 1347, &input)
+	if err != nil {
+		t.Error(err)
+		return
+	}
+
+	want := new(scm.PullRequest)
+	raw, _ := ioutil.ReadFile("testdata/pr.json.golden")
+	_ = json.Unmarshal(raw, want)
+
+	if diff := cmp.Diff(got, want); diff != "" {
+		t.Errorf("Unexpected Results")
+		t.Log(diff)
+	}
+
+	t.Run("Request", testRequest(res))
+	t.Run("rate", testRate(res))
+}
+
 func TestPullListCommits(t *testing.T) {
 	gock.New("https://api.github.com").
 		Get("/repos/octocat/hello-world/pulls/1347/commits").
