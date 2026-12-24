@@ -228,3 +228,8 @@ func convertHookEvent(from scm.HookEvents) []string {
 	}
 	return events
 }
+
+// ValidateCredentials is not yet implemented for this driver.
+func (s *repositoryService) ValidateCredentials(ctx context.Context, input *scm.ValidateCredentialsInput) (*scm.ValidateCredentialsResult, *scm.Response, error) {
+	return nil, nil, scm.ErrNotSupported
+}

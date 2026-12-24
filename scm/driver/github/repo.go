@@ -422,3 +422,8 @@ func convertFromState(from scm.State) string {
 		return "error"
 	}
 }
+
+// ValidateCredentials is not yet implemented for this driver.
+func (s *RepositoryService) ValidateCredentials(ctx context.Context, input *scm.ValidateCredentialsInput) (*scm.ValidateCredentialsResult, *scm.Response, error) {
+	return nil, nil, scm.ErrNotSupported
+}

@@ -152,6 +152,10 @@ type (
 
 		// DeleteHook deletes a repository hook.
 		DeleteHook(context.Context, string, string) (*Response, error)
+
+		// ValidateCredentials checks read, push, and pull request permissions
+		// on a repository without cloning it or leaving behind a pull request.
+		ValidateCredentials(context.Context, *ValidateCredentialsInput) (*ValidateCredentialsResult, *Response, error)
 	}
 )
 
