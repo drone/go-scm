@@ -7,11 +7,17 @@ package azure
 import (
 	"context"
 	"fmt"
+	"net/url"
+	"strconv"
 	"time"
 
 	"github.com/drone/go-scm/scm"
 	"github.com/drone/go-scm/scm/driver/internal/null"
 )
+
+// defaultPullPageSize is the page size used when the caller does not set one, so
+// that the offset of later pages is known.
+const defaultPullPageSize = 100
 
 type pullService struct {
 	*issueService
@@ -26,8 +32,41 @@ func (s *pullService) Find(ctx context.Context, repo string, number int) (*scm.P
 	return convertPullRequest(out), res, err
 }
 
+// List returns the repository's pull requests, open ones unless opts says otherwise.
+//
+// Azure DevOps splits closed pull requests into completed and abandoned and cannot
+// filter on both, so a closed-only list requests every pull request and drops the
+// active ones. Such a page can hold fewer than opts.Size pull requests, or none,
+// before the last page: use Response.Page.Next, which is 0 on the last page.
 func (s *pullService) List(ctx context.Context, repo string, opts scm.PullRequestListOptions) ([]*scm.PullRequest, *scm.Response, error) {
-	return nil, nil, scm.ErrNotSupported
+	// https://docs.microsoft.com/en-us/rest/api/azure/devops/git/pull-requests/get-pull-requests?view=azure-devops-rest-6.0
+	if s.client.project == "" {
+		return nil, nil, ProjectRequiredError()
+	}
+	if opts.Page < 1 {
+		opts.Page = 1
+	}
+	if opts.Size < 1 {
+		opts.Size = defaultPullPageSize
+	}
+	endpoint := fmt.Sprintf("%s/%s/_apis/git/repositories/%s/pullrequests?%s",
+		s.client.owner, s.client.project, repo, encodePullRequestListOptions(opts))
+	out := new(prList)
+	res, err := s.client.do(ctx, "GET", endpoint, nil, out)
+	if err != nil {
+		return nil, res, err
+	}
+	if len(out.Value) >= opts.Size {
+		res.Page.Next = opts.Page + 1
+	}
+	to := []*scm.PullRequest{}
+	for _, v := range out.Value {
+		if opts.Closed && !opts.Open && v.Status == "active" {
+			continue
+		}
+		to = append(to, convertPullRequest(v))
+	}
+	return to, res, nil
 }
 
 func (s *pullService) ListChanges(ctx context.Context, repo string, number int, opts scm.ListOptions) ([]*scm.Change, *scm.Response, error) {
@@ -51,10 +90,55 @@ func (s *pullService) Merge(ctx context.Context, repo string, number int) (*scm.
 	return nil, scm.ErrNotSupported
 }
 
-func (s *pullService) Update(context.Context, string, int, *scm.PullRequestInput) (*scm.PullRequest, *scm.Response, error) {
-	// Azure DevOps does not support updating pull requests directly.
-	// You can only update the title and description by creating a new pull request.
-	return nil, nil, scm.ErrNotSupported
+// Update changes the title, description and target branch of a pull request.
+// Empty input fields are left unchanged, and the source branch cannot be changed.
+//
+// Azure DevOps ignores the title and description in a request that changes the
+// target, and rejects a target the pull request already has. The target is
+// therefore compared first and changed in its own request, so an error can leave
+// the target changed and the other fields not.
+func (s *pullService) Update(ctx context.Context, repo string, number int, input *scm.PullRequestInput) (*scm.PullRequest, *scm.Response, error) {
+	if s.client.project == "" {
+		return nil, nil, ProjectRequiredError()
+	}
+	if input.Target != "" {
+		out, res, err := s.retarget(ctx, repo, number, input.Target)
+		if err != nil {
+			return nil, res, err
+		}
+		if input.Title == "" && input.Body == "" {
+			return out, res, nil
+		}
+	}
+	return s.patch(ctx, repo, number, &prUpdateInput{
+		Title:       input.Title,
+		Description: input.Body,
+	})
+}
+
+// retarget changes the target branch, unless the pull request already has it.
+func (s *pullService) retarget(ctx context.Context, repo string, number int, target string) (*scm.PullRequest, *scm.Response, error) {
+	current, res, err := s.Find(ctx, repo, number)
+	if err != nil {
+		return nil, res, err
+	}
+	ref := scm.ExpandRef(target, "refs/heads")
+	if scm.ExpandRef(current.Target, "refs/heads") == ref {
+		return current, res, nil
+	}
+	return s.patch(ctx, repo, number, &prUpdateInput{TargetRefName: ref})
+}
+
+func (s *pullService) patch(ctx context.Context, repo string, number int, in *prUpdateInput) (*scm.PullRequest, *scm.Response, error) {
+	// https://docs.microsoft.com/en-us/rest/api/azure/devops/git/pull-requests/update?view=azure-devops-rest-6.0
+	endpoint := fmt.Sprintf("%s/%s/_apis/git/repositories/%s/pullrequests/%d?api-version=6.0",
+		s.client.owner, s.client.project, repo, number)
+	out := new(pr)
+	res, err := s.client.do(ctx, "PATCH", endpoint, in, out)
+	if err != nil {
+		return nil, res, err
+	}
+	return convertPullRequest(out), res, nil
 }
 
 func (s *pullService) Close(ctx context.Context, repo string, number int) (*scm.Response, error) {
@@ -88,6 +172,18 @@ type prInput struct {
 	Reviewers     []struct {
 		ID string `json:"id"`
 	} `json:"reviewers"`
+}
+
+// prUpdateInput omits unset fields, which Azure DevOps would otherwise blank.
+type prUpdateInput struct {
+	Title         string `json:"title,omitempty"`
+	Description   string `json:"description,omitempty"`
+	TargetRefName string `json:"targetRefName,omitempty"`
+}
+
+type prList struct {
+	Value []*pr `json:"value"`
+	Count int   `json:"count"`
 }
 
 type pr struct {
@@ -175,6 +271,20 @@ type pr struct {
 	ArtifactID         string `json:"artifactId"`
 }
 
+func encodePullRequestListOptions(opts scm.PullRequestListOptions) string {
+	params := url.Values{}
+	params.Set("api-version", "6.0")
+	params.Set("searchCriteria.status", "active")
+	if opts.Closed {
+		params.Set("searchCriteria.status", "all")
+	}
+	params.Set("$top", strconv.Itoa(opts.Size))
+	if opts.Page > 1 {
+		params.Set("$skip", strconv.Itoa((opts.Page-1)*opts.Size))
+	}
+	return params.Encode()
+}
+
 func convertPullRequest(from *pr) *scm.PullRequest {
 	return &scm.PullRequest{
 		Number: from.PullRequestID,
@@ -189,11 +299,12 @@ func convertPullRequest(from *pr) *scm.PullRequest {
 		Merged: from.Status == "completed",
 		Ref:    fmt.Sprintf("refs/pull/%d/merge", from.PullRequestID),
 		Head: scm.Reference{
-			Sha: from.LastMergeSourceCommit.CommitID,
+			Name: scm.TrimRef(from.SourceRefName),
+			Sha:  from.LastMergeSourceCommit.CommitID,
 		},
 		Base: scm.Reference{
-
-			Sha: from.LastMergeTargetCommit.CommitID,
+			Name: scm.TrimRef(from.TargetRefName),
+			Sha:  from.LastMergeTargetCommit.CommitID,
 		},
 		Author: scm.User{
 			Login:  from.CreatedBy.UniqueName,
